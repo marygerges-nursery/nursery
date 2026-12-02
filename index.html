@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#7c3aed"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><title>حضانة ماري جرجس</title>
+<meta name="theme-color" content="#7c3aed"><link rel="manifest" href="2-manifest.json"><link rel="icon" href="4-icon.svg"><link rel="apple-touch-icon" href="5-icon-192.png"><title>حضانة ماري جرجس</title>
 <style>
 :root{--p:#7c3aed;--p2:#ec4899;--bg:#faf7ff;--tx:#1f1535;--mut:#6b6485;--ok:#16a34a;--bad:#dc2626}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -138,9 +138,9 @@ const AD='٠١٢٣٤٥٦٧٨٩',PD='۰۱۲۳۴۵۶۷۸۹';
 const en=t=>t.replace(/[٠-٩]/g,c=>AD.indexOf(c)).replace(/[۰-۹]/g,c=>PD.indexOf(c));
 function loadScript(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(new Error('تعذر تحميل مكتبة القراءة. افتحي التطبيق مرة واحدة مع إنترنت ثم أعيدي المحاولة.'));document.head.appendChild(s)})}
 async function ocrImage(file,onp){
- if(!window.Tesseract)await loadScript('tesseract.min.js');
+ if(!window.Tesseract)await loadScript('7-tesseract.min.js');
  const url=URL.createObjectURL(file);
- const w=await Tesseract.createWorker('ara',1,{workerPath:'worker.min.js',corePath:'./',langPath:'./',gzip:false,logger:m=>{if(m.status&&onp)onp(m.status==='recognizing text'?'جاري القراءة '+Math.round(m.progress*100)+'%':'تجهيز القارئ...')}});
+ const w=await Tesseract.createWorker('9-ara',1,{workerPath:'8-worker.min.js',corePath:'11-tesseract-core-simd-lstm.wasm.js',langPath:'./',gzip:false,logger:m=>{if(m.status&&onp)onp(m.status==='recognizing text'?'جاري القراءة '+Math.round(m.progress*100)+'%':'تجهيز القارئ...')}});
  const r=await w.recognize(url);await w.terminate();URL.revokeObjectURL(url);return r.data.text}
 function parseDate(t){t=en(t);let m=t.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/);if(m){const d=m[1].padStart(2,'0'),mo=m[2].padStart(2,'0');if(+mo>=1&&+mo<=12&&+d>=1&&+d<=31)return m[3]+'-'+mo+'-'+d}
  m=t.match(/(\d{4})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return''}
@@ -168,6 +168,6 @@ function useScan(kind){const txt=document.getElementById('st').value;
 // ---- start
 (async()=>{DB=(await load())||DB;
  
- if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('3-sw.js').catch(()=>{});
  const at=location.hash.includes('att');const m=location.hash.match(/#open=(\d+)(?:,(\w+))?/);if(m&&DB.children[+m[1]])open_(DB.children[+m[1]].id,m[2]);else if(at)attView();else home()})();
 </script></body></html>
