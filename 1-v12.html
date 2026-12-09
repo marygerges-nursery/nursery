@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed"><link rel="manifest" href="2-manifest.json"><link rel="icon" href="4-icon.svg"><link rel="apple-touch-icon" href="5-icon-192.png"><title>حضانة ماري جرجس</title>
+<style>
+:root{--p:#7c3aed;--p2:#ec4899;--bg:#faf7ff;--tx:#1f1535;--mut:#6b6485;--ok:#16a34a;--bad:#dc2626}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:84px}
+header{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:18px 16px 26px;border-radius:0 0 28px 28px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--p);display:grid;place-items:center;font-size:26px;font-weight:800}
+.brand h1{margin:0;font-size:20px}.brand small{opacity:.85}
+.back{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:12px;padding:8px 12px;font-size:16px;margin-bottom:8px}
+main{padding:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:-14px 0 14px;position:relative;z-index:6}
+.stat{background:#fff;border-radius:16px;padding:12px;text-align:center;box-shadow:0 4px 14px #7c3aed22}
+.stat b{display:block;font-size:22px;color:var(--p)}.stat span{font-size:12px;color:var(--mut)}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #e2dbf3;border-radius:12px;font:inherit;background:#fff;margin:4px 0 10px}
+label{font-size:13px;color:var(--mut)}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #1f153512}
+.row{display:flex;align-items:center;gap:12px}
+.av{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#ede9fe;display:grid;place-items:center;font-size:24px;color:var(--p);flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.grow{flex:1;min-width:0}.grow b{display:block}.grow small{color:var(--mut)}
+.tag{font-size:12px;padding:3px 9px;border-radius:99px;font-weight:600}
+.paid{background:#dcfce7;color:var(--ok)}.unpaid{background:#fee2e2;color:var(--bad)}.lvl{background:#ede9fe;color:var(--p)}
+.btn{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:0;border-radius:14px;padding:13px 18px;font:inherit;font-weight:700;width:100%}
+.btn.sec{background:#ede9fe;color:var(--p)}.btn.del{background:#fee2e2;color:var(--bad);width:auto;padding:6px 10px;font-size:12px}
+.fab{position:fixed;bottom:20px;left:20px;width:60px;height:60px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;font-size:32px;box-shadow:0 8px 20px #7c3aed66;z-index:9}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+.tabs button{border:0;background:#ede9fe;color:var(--p);padding:9px 14px;border-radius:99px;font:inherit;white-space:nowrap}
+.tabs button.on{background:var(--p);color:#fff}
+.ph{width:100%;border-radius:14px;margin-top:8px;max-height:260px;object-fit:cover}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0ebfa}.kv:last-child{border:0}.kv span{color:var(--mut)}
+.big{text-align:center}.big .av{width:96px;height:96px;margin:0 auto 8px;font-size:40px}
+h3{margin:6px 0 10px}.empty{text-align:center;color:var(--mut);padding:24px}
+.stars{color:#f59e0b;letter-spacing:2px}
+.rep h2{color:var(--p)}.rep table{width:100%;border-collapse:collapse;font-size:14px}.rep td,.rep th{border-bottom:1px solid #eee;padding:6px;text-align:right}
+table.att{border-collapse:collapse;background:#fff;font-size:12px}
+.att th,.att td{border:1px solid #cfc6e6;min-width:30px;height:34px;text-align:center;padding:0}
+.att th{background:#ede9fe;color:var(--p)}.att td.nm{position:sticky;right:0;background:#fff;min-width:110px;text-align:right;padding:0 8px;font-weight:600;z-index:1}
+.att td.a{background:#fee2e2;color:var(--bad);font-weight:800}.att td.p{background:#dcfce7;color:var(--ok);font-weight:800}
+.att td.sum{min-width:44px;font-weight:700}
+@media print{header,.fab,.noprint,.tabs{display:none!important}body{background:#fff}}
+</style></head><body>
+<header id="hd"></header><main id="app"></main>
+<button class="fab noprint" id="fab" onclick="addChild()">+</button>
+<script>window.onerror=(m,s,l)=>{document.title="ERR "+m+" L"+l};
+const NAME='حضانة ماري جرجس';
+const LEVELS=['Play','KG1','KG2'];
+let DB={children:[],fee:0},cur=null,tab='info',q='';
+// ---- storage (IndexedDB, on this phone only)
+const idb=()=>new Promise((r,j)=>{const o=indexedDB.open('nursery',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');o.onsuccess=()=>r(o.result);o.onerror=j});
+async function load(){const d=await idb();return new Promise(r=>{const g=d.transaction('kv').objectStore('kv').get('db');g.onsuccess=()=>r(g.result);g.onerror=()=>r(null)})}
+async function save(){const d=await idb();d.transaction('kv','readwrite').objectStore('kv').put(DB,'db')}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>(s??'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=d=>d?new Date(d).toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'}):'-';
+function age(b){if(!b)return'-';const n=new Date(),d=new Date(b);let y=n.getFullYear()-d.getFullYear(),m=n.getMonth()-d.getMonth();if(n.getDate()<d.getDate())m--;if(m<0){y--;m+=12}
+ const ys=y?(y===1?'سنة':y===2?'سنتان':y+' سنوات'):'';const ms=m?(m===1?'شهر':m===2?'شهران':m+' شهور'):'';return [ys,ms].filter(Boolean).join(' و ')||'أقل من شهر'}
+const monthKey=d=>(d||today()).slice(0,7);
+const paidThisMonth=c=>c.payments.some(p=>p.month===monthKey());
+// compress photo to small JPEG dataURL
+function pickPhoto(file){return new Promise(r=>{if(!file||!file.size)return r('');const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.7))};im.src=fr.result};fr.readAsDataURL(file)})}
+// ---- views
+function header(back){document.getElementById('hd').innerHTML=(back?`<button class="back noprint" onclick="home()">→ رجوع</button>`:'')+`<div class="brand"><div class="logo">م</div><div><h1>${NAME}</h1><small>إدارة الأطفال والمتابعة اليومية</small></div></div>`}
+const SUBJECTS=[['ar','عربي'],['calc','حساب'],['math','ماث'],['en','إنجليزي']];
+const GRADES=['ضعيف','جيد','جيد جدا','ممتاز'];
+function subjVal(c,k){return (c.subj&&c.subj[k])||''}
+function setSubj(id,k,v){const c=DB.children.find(x=>x.id===id);if(!c)return;c.subj=c.subj||{};c.subj[k]=v;save()}
+function subjCard(c){return `<div class="card"><h3 style="margin:0 0 2px">مستوى المواد</h3><small style="color:var(--mut)">اضغطي على المادة واختاري المستوى</small>${SUBJECTS.map(([k,l])=>{const v=subjVal(c,k);return `<div class="kv"><span>${l}</span><select onchange="setSubj('${c.id}','${k}',this.value)" style="width:auto;margin:0;padding:7px 12px;font-size:14px;font-weight:700;color:${v?'var(--tx)':'var(--mut)'}"><option value="" ${v?'':'selected'}>لم يُحدد</option>${GRADES.map(g=>`<option ${v===g?'selected':''}>${g}</option>`).join('')}</select></div>`}).join('')}</div>`}
+let sheetBack=null;
+const paidIn=(c,m)=>(c.payments||[]).some(p=>p.month===m);
+function monthLabel(m){const a=m.split('-').map(Number);return MN[a[1]-1]+' '+a[0]}
+let pm=monthKey();
+function shiftPM(n){const a=pm.split('-').map(Number);const d=new Date(a[0],a[1]-1+n,1);pm=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');payView()}
+function payView(){cur=null;header(true);fab(false);
+ const kids=DB.children,paid=kids.filter(c=>paidIn(c,pm));
+ const sum=kids.reduce((s,c)=>{const p=(c.payments||[]).find(x=>x.month===pm);return s+(p?(+p.amount||0):0)},0);
+ document.getElementById('app').innerHTML=`<div class="card"><div class="row" style="align-items:center"><button class="btn sec noprint" style="width:auto;padding:8px 16px" onclick="shiftPM(1)">‹</button><div class="grow" style="text-align:center"><b>مدفوعات ${monthLabel(pm)}</b></div><button class="btn sec noprint" style="width:auto;padding:8px 16px" onclick="shiftPM(-1)">›</button></div></div>
+ <div class="stats" style="margin:8px 0 14px"><div class="stat"><b style="color:var(--ok)">${paid.length}</b><span>دفعوا</span></div><div class="stat"><b style="color:var(--bad)">${kids.length-paid.length}</b><span>لم يدفعوا</span></div><div class="stat"><b>${sum} ج</b><span>المحصّل</span></div></div>
+ ${kids.length?kids.map(c=>{const p=(c.payments||[]).find(x=>x.month===pm);return `<div class="card row"><div class="av">${c.photo?`<img src="${c.photo}">`:esc(c.name[0])}</div><div class="grow"><b>${esc(c.name)}</b><small>${esc(c.level||'')}${c.fee?' · '+c.fee+' ج':''}${p?' · اتسجلت '+fmt(p.date):''}</small></div>${p?`<button class="btn sec" style="width:auto;padding:8px 14px" onclick="undoPay('${c.id}')">مدفوع ✓</button>`:`<button class="btn" style="width:auto;padding:8px 16px" onclick="markPaid('${c.id}')">سجّلي دفع</button>`}</div>`}).join(''):`<div class="empty">لا يوجد أطفال بعد</div>`}`;
+}
+function markPaid(id){const c=DB.children.find(x=>x.id===id);if(!c)return;
+ sheetBack=payView;
+ sheet('تسجيل دفعة — '+monthLabel(pm),
+  `<div class="card"><div class="kv"><span>الطفل</span><b>${esc(c.name)}</b></div><div class="kv"><span>الشهر</span><b>${monthLabel(pm)}</b></div><div class="kv"><span>تاريخ التسجيل</span><b>${fmt(today())}</b></div></div>`+
+  f('المبلغ (ج)','amount','number',c.fee||'','required')+f('ملاحظة (اختياري)','note'),
+  d=>{c.payments=c.payments||[];c.payments.push({id:uid(),amount:d.get('amount'),month:pm,date:today(),note:d.get('note')||''})});
+}
+function undoPay(id){const c=DB.children.find(x=>x.id===id);if(!c)return;if(!confirm('إلغاء دفعة '+monthLabel(pm)+'؟'))return;c.payments=(c.payments||[]).filter(p=>p.month!==pm);save().then(()=>payView())}
+function quickPay(id){pm=monthKey();markPaid(id)}
+function home(){cur=null;header(false);fab(true);
+ const L=DB.children.filter(c=>c.name.includes(q));
+ const paid=DB.children.filter(paidThisMonth).length;
+ document.getElementById('app').innerHTML=`<div class="stats"><div class="stat"><b>${DB.children.length}</b><span>إجمالي الأطفال</span></div><div class="stat" onclick="payView()" style="cursor:pointer"><b style="color:var(--ok)">${paid}</b><span>دفعوا هذا الشهر</span></div><div class="stat" onclick="payView()" style="cursor:pointer"><b style="color:var(--bad)">${DB.children.length-paid}</b><span>لم يدفعوا</span></div></div>
+ <button class="btn" onclick="payView()">💳 مدفوعات الشهر</button><br><br>
+ <input placeholder="🔍 ابحثي باسم الطفل" value="${esc(q)}" oninput="q=this.value;list()"><div id="list"></div>
+ <button class="btn sec noprint" onclick="scanView()">📷 قراءة بيانات من صورة ورقة</button><br><br><button class="btn noprint" onclick="attView()">📅 سجل الغياب الشهري</button><br><br><div class="noprint" style="display:flex;gap:8px"><button class="btn sec" onclick="exportDB()">حفظ نسخة احتياطية</button><button class="btn sec" onclick="importDB()">استرجاع نسخة</button></div>`;list()}
+function list(){const L=DB.children.filter(c=>c.name.includes(q));
+ document.getElementById('list').innerHTML=L.length?L.map(c=>`<div class="card row" onclick="open_('${c.id}')"><div class="av">${c.photo?`<img src="${c.photo}">`:esc(c.name[0])}</div><div class="grow"><b>${esc(c.name)}</b><small>${age(c.birth)} · ${esc(c.level||'')}</small></div><span class="tag ${paidThisMonth(c)?'paid':'unpaid'}">${paidThisMonth(c)?'دفع':'لم يدفع'}</span></div>`).join(''):`<div class="empty">لا يوجد أطفال بعد.<br>اضغطي على + لإضافة طفل.</div>`}
+function open_(id,t){cur=DB.children.find(c=>c.id===id);tab=t||tab||'info';render()}
+function fab(on){document.getElementById('fab').style.display=on?'block':'none'}
+const TABS=[['info','البيانات'],['act','الأنشطة'],['beh','السلوك'],['cmp','الشكاوى'],['pay','المدفوعات'],['rep','التقرير']];
+function render(){header(true);fab(false);const c=cur;
+ const tabs=`<div class="tabs">${TABS.map(([k,v])=>`<button class="${tab===k?'on':''}" onclick="tab='${k}';render()">${v}</button>`).join('')}</div>`;
+ const top=`<div class="card big"><div class="av">${c.photo?`<img src="${c.photo}">`:esc(c.name[0])}</div><h3 style="margin:0">${esc(c.name)}</h3><small style="color:var(--mut)">${age(c.birth)}</small><br><span class="tag lvl">${esc(c.level||'-')}</span> <span class="tag ${paidThisMonth(c)?'paid':'unpaid'}">${paidThisMonth(c)?'دفع هذا الشهر':'لم يدفع هذا الشهر'}</span></div>`;
+ const payBar=`<div class="card row"><div class="grow"><b>دفعة ${monthLabel(monthKey())}</b><small>${paidThisMonth(c)?'تم تسجيل الدفع':'لم يُسجَّل دفع'}</small></div>${paidThisMonth(c)?'<span class="tag paid">مدفوع</span>':`<button class="btn" style="width:auto;padding:8px 16px" onclick="quickPay('${c.id}')">سجّلي دفع الشهر</button>`}</div>`;
+ document.getElementById('app').innerHTML=top+payBar+tabs+'<div id="tb"></div>';TABV[tab](c)}
+const T=h=>document.getElementById('tb').innerHTML=h;
+const del=(k,id)=>`<button class="btn del noprint" onclick="rm('${k}','${id}')">حذف</button>`;
+const TABV={
+info:c=>T(subjCard(c)+`<div class="card">${[['تاريخ الميلاد',fmt(c.birth)],['السن',age(c.birth)],['تاريخ الالتحاق',fmt(c.start)],['مدة الالتحاق',c.start?age(c.start):'-'],['المستوى',c.level||'-'],['ولي الأمر',c.parent||'-'],['التليفون',c.phone?`<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>`:'-'],['الاشتراك الشهري',c.fee?c.fee+' ج':'-'],['ملاحظات (حساسية/صحة)',esc(c.notes||'-')]].map(([k,v])=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('')}</div><button class="btn" onclick="editChild()">تعديل البيانات</button><br><br><button class="btn del" onclick="rmChild()">حذف الطفل</button>`),
+act:c=>T(`<button class="btn" onclick="addEntry('act')">+ نشاط جديد (صورة)</button><br><br>`+(c.acts.length?c.acts.slice().reverse().map(a=>`<div class="card"><b>${esc(a.title||'نشاط')}</b> <small style="color:var(--mut)">${fmt(a.date)}</small>${a.photo?`<img class="ph" src="${a.photo}">`:''}<p>${esc(a.text)}</p>${del('acts',a.id)}</div>`).join(''):'<div class="empty">لا توجد أنشطة</div>')),
+beh:c=>T(`<button class="btn" onclick="addEntry('beh')">+ ملاحظة سلوك</button><br><br>`+(c.behs.length?c.behs.slice().reverse().map(a=>`<div class="card"><span class="stars">${'★'.repeat(a.rate)+'☆'.repeat(5-a.rate)}</span> <small style="color:var(--mut)">${fmt(a.date)}</small><p>${esc(a.text)}</p>${del('behs',a.id)}</div>`).join(''):'<div class="empty">لا توجد ملاحظات</div>')),
+cmp:c=>T(`<button class="btn" onclick="addEntry('cmp')">+ شكوى جديدة</button><br><br>`+(c.cmps.length?c.cmps.slice().reverse().map(a=>`<div class="card"><span class="tag ${a.done?'paid':'unpaid'}">${a.done?'تم الحل':'مفتوحة'}</span> <small style="color:var(--mut)">${fmt(a.date)} · ${esc(a.from||'')}</small><p>${esc(a.text)}</p><button class="btn sec noprint" style="width:auto;padding:6px 12px" onclick="toggle('${a.id}')">${a.done?'إعادة فتح':'تم الحل'}</button> ${del('cmps',a.id)}</div>`).join(''):'<div class="empty">لا توجد شكاوى</div>')),
+pay:c=>T(`<button class="btn" onclick="addEntry('pay')">+ تسجيل دفعة</button><br><br><div class="card"><b>الشهر الحالي: </b><span class="tag ${paidThisMonth(c)?'paid':'unpaid'}">${paidThisMonth(c)?'تم الدفع':'لم يدفع'}</span></div>`+(c.payments.length?c.payments.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(a=>`<div class="card row"><div class="grow"><b>${a.amount} ج</b><small>عن شهر ${a.month} · دُفعت ${fmt(a.date)}${a.note?' · '+esc(a.note):''}</small></div>${del('payments',a.id)}</div>`).join(''):'<div class="empty">لا توجد مدفوعات</div>')),
+rep:c=>{const tot=c.payments.reduce((s,p)=>s+ +p.amount,0),av=c.behs.length?(c.behs.reduce((s,b)=>s+b.rate,0)/c.behs.length).toFixed(1):'-';
+ T(`<div class="card rep"><h2>تقرير الطفل: ${esc(c.name)}</h2><div style="color:var(--mut)">${NAME} · ${fmt(today())}</div>
+ <h3>البيانات</h3><div class="kv"><span>السن</span><b>${age(c.birth)}</b></div><div class="kv"><span>تاريخ الالتحاق</span><b>${fmt(c.start)}</b></div><div class="kv"><span>المستوى</span><b>${esc(c.level||'-')}</b></div><div class="kv"><span>ولي الأمر</span><b>${esc(c.parent||'-')} ${esc(c.phone||'')}</b></div>
+ <h3>مستوى المواد</h3>${SUBJECTS.map(([k,l])=>`<div class="kv"><span>${l}</span><b>${subjVal(c,k)||'لم يُحدد'}</b></div>`).join('')}<h3>الحضور والغياب</h3><div class="kv"><span>أيام الغياب المسجلة</span><b>${absCount(c)[0]}</b></div><div class="kv"><span>أيام الحضور المسجلة</span><b>${absCount(c)[1]}</b></div>
+ <h3>السلوك (متوسط ${av} / 5)</h3>${c.behs.length?`<table>${c.behs.map(b=>`<tr><td>${fmt(b.date)}</td><td class="stars">${'★'.repeat(b.rate)}</td><td>${esc(b.text)}</td></tr>`).join('')}</table>`:'-'}
+ <h3>الأنشطة (${c.acts.length})</h3>${c.acts.length?`<table>${c.acts.map(b=>`<tr><td>${fmt(b.date)}</td><td>${esc(b.title)}</td><td>${esc(b.text)}</td></tr>`).join('')}</table>`:'-'}
+ <h3>الشكاوى (${c.cmps.length})</h3>${c.cmps.length?`<table>${c.cmps.map(b=>`<tr><td>${fmt(b.date)}</td><td>${esc(b.text)}</td><td>${b.done?'تم الحل':'مفتوحة'}</td></tr>`).join('')}</table>`:'-'}
+ <h3>المدفوعات (الإجمالي ${tot} ج)</h3>${c.payments.length?`<table>${c.payments.map(b=>`<tr><td>${b.month}</td><td>${b.amount} ج</td><td>${fmt(b.date)}</td></tr>`).join('')}</table>`:'-'}
+ <h3>الصور</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${c.acts.filter(a=>a.photo).slice(-6).map(a=>`<img class="ph" style="margin:0;height:110px" src="${a.photo}">`).join('')}</div></div><button class="btn noprint" onclick="window.print()">طباعة / حفظ PDF</button>`)}
+};
+// ---- forms (modal sheet)
+function sheet(title,html,onsave){let o=document.getElementById('sh');if(o)o.remove();o=document.createElement('div');o.id='sh';
+ o.style.cssText='position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-end';
+ o.innerHTML=`<form style="background:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px"><h3>${title}</h3>${html}<button class="btn" type="submit">حفظ</button><br><br><button type="button" class="btn sec" onclick="document.getElementById('sh').remove()">إلغاء</button></form>`;
+ document.body.appendChild(o);o.querySelector('form').onsubmit=async e=>{e.preventDefault();await onsave(new FormData(e.target));await save();o.remove();const back=sheetBack;sheetBack=null;cur?render():(back||home)()}}
+const f=(l,n,t='text',v='',ex='')=>`<label>${l}</label><input name="${n}" type="${t}" value="${esc(v)}" ${ex}>`;
+const sel=(l,n,opts,v)=>`<label>${l}</label><select name="${n}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+const ph=`<label>صورة</label><input name="photo" type="file" accept="image/*">`;
+function childForm(c={}){return f('اسم الطفل','name','text',c.name,'required')+f('تاريخ الميلاد','birth','date',c.birth,'required')+f('تاريخ الالتحاق','start','date',c.start||today())+sel('المستوى','level',LEVELS,c.level)+f('اسم ولي الأمر','parent','text',c.parent)+f('تليفون ولي الأمر','phone','tel',c.phone)+f('الاشتراك الشهري (ج)','fee','number',c.fee||DB.fee||'')+`<label>ملاحظات (حساسية، صحة)</label><textarea name="notes" rows="2">${esc(c.notes)}</textarea>`+ph}
+function addChild(p){p=(p&&p.target)?{}:(p||{});sheet('إضافة طفل',childForm(p),async d=>{DB.children.push({id:uid(),name:d.get('name'),birth:d.get('birth'),start:d.get('start'),level:d.get('level'),parent:d.get('parent'),phone:d.get('phone'),fee:d.get('fee'),notes:d.get('notes'),photo:await pickPhoto(d.get('photo')),acts:[],behs:[],cmps:[],payments:[]})})}
+function editChild(){const c=cur;sheet('تعديل البيانات',childForm(c),async d=>{Object.assign(c,{name:d.get('name'),birth:d.get('birth'),start:d.get('start'),level:d.get('level'),parent:d.get('parent'),phone:d.get('phone'),fee:d.get('fee'),notes:d.get('notes')});const p=await pickPhoto(d.get('photo'));if(p)c.photo=p})}
+function addEntry(k){const c=cur;
+ if(k==='act')sheet('نشاط جديد',f('العنوان (مثال: رسم، لعب، حفظ)','title')+f('التاريخ','date','date',today())+`<label>وصف</label><textarea name="text" rows="2"></textarea>`+ph,async d=>{c.acts.push({id:uid(),title:d.get('title'),date:d.get('date'),text:d.get('text'),photo:await pickPhoto(d.get('photo'))})});
+ if(k==='beh')sheet('ملاحظة سلوك',f('التاريخ','date','date',today())+sel('التقييم (٥ ممتاز)','rate',['5','4','3','2','1'],'4')+`<label>الملاحظة</label><textarea name="text" rows="3"></textarea>`,d=>{c.behs.push({id:uid(),date:d.get('date'),rate:+d.get('rate'),text:d.get('text')})});
+ if(k==='cmp')sheet('شكوى جديدة',f('التاريخ','date','date',today())+sel('من','from',['ولي الأمر','المدرّسة','أخرى'],'ولي الأمر')+`<label>الشكوى</label><textarea name="text" rows="3" required></textarea>`,d=>{c.cmps.push({id:uid(),date:d.get('date'),from:d.get('from'),text:d.get('text'),done:false})});
+ if(k==='pay')sheet('تسجيل دفعة',f('المبلغ (ج)','amount','number',c.fee,'required')+f('عن شهر','month','month',monthKey())+f('تاريخ الدفع','date','date',today())+f('ملاحظة','note'),d=>{c.payments.push({id:uid(),amount:d.get('amount'),month:d.get('month'),date:d.get('date'),note:d.get('note')})})}
+async function rm(k,id){if(!confirm('حذف؟'))return;cur[k]=cur[k].filter(x=>x.id!==id);await save();render()}
+async function toggle(id){const a=cur.cmps.find(x=>x.id===id);a.done=!a.done;await save();render()}
+async function rmChild(){if(!confirm('حذف الطفل وكل بياناته؟'))return;DB.children=DB.children.filter(x=>x!==cur);await save();home()}
+function exportDB(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB)],{type:'application/json'}));a.download='nursery-backup-'+today()+'.json';a.click()}
+function importDB(){const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=async()=>{DB=JSON.parse(await i.files[0].text());await save();home()};i.click()}
+// ---- attendance (matches paper sheet: row per child, column per day)
+let am=monthKey();
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function attView(){cur=null;header(true);fab(false);DB.att=DB.att||{};const [Y,M]=am.split('-').map(Number),n=new Date(Y,M,0).getDate(),A=DB.att[am]||{};
+ const days=[...Array(n)].map((_,i)=>i+1).filter(d=>![5,6].includes(new Date(Y,M-1,d).getDay()));
+ document.getElementById('app').innerHTML=`<div class="card"><div class="row"><button class="btn sec" style="width:auto" onclick="shiftM(-1)">→</button><h3 class="grow" style="text-align:center;margin:0">غياب شهر ${MN[M-1]} ${Y}</h3><button class="btn sec" style="width:auto" onclick="shiftM(1)">←</button></div><small style="color:var(--mut)">اضغطي على الخانة: مرة = غائب ✗، مرتين = حاضر ✓، ثلاث = مسح</small></div>
+ <div style="overflow-x:auto;direction:rtl"><table class="att"><tr><th>م</th><th>الاسم</th>${days.map(d=>`<th>${d}</th>`).join('')}<th>غياب</th></tr>
+ ${DB.children.map((c,i)=>{const r=A[c.id]||{};return`<tr><td>${i+1}</td><td class="nm">${esc(c.name)}</td>${days.map(d=>`<td class="${r[d]||''}" onclick="cell('${c.id}',${d},this)">${r[d]==='a'?'✗':r[d]==='p'?'✓':''}</td>`).join('')}<td class="sum" id="s${c.id}">${Object.values(r).filter(v=>v==='a').length}</td></tr>`}).join('')}</table></div>
+ ${DB.children.length?'':'<div class="empty">أضيفي الأطفال أولاً</div>'}<br><button class="btn noprint" onclick="window.print()">طباعة الصفحة</button>`}
+function shiftM(k){const [Y,M]=am.split('-').map(Number),d=new Date(Y,M-1+k,1);am=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');attView()}
+async function cell(id,d,el){DB.att=DB.att||{};const A=DB.att[am]=DB.att[am]||{},r=A[id]=A[id]||{};const nx={undefined:'a',a:'p',p:''}[r[d]];if(nx)r[d]=nx;else delete r[d];
+ el.className=r[d]||'';el.textContent=r[d]==='a'?'✗':r[d]==='p'?'✓':'';document.getElementById('s'+id).textContent=Object.values(r).filter(v=>v==='a').length;await save()}
+function absCount(c){let a=0,p=0;for(const m in DB.att||{}){const r=DB.att[m][c.id]||{};for(const d in r)r[d]==='a'?a++:p++}return[a,p]}
+
+// ---- OCR from a photo (runs on this phone, nothing is uploaded)
+const AD='٠١٢٣٤٥٦٧٨٩',PD='۰۱۲۳۴۵۶۷۸۹';
+const en=t=>t.replace(/[٠-٩]/g,c=>AD.indexOf(c)).replace(/[۰-۹]/g,c=>PD.indexOf(c));
+function loadScript(src){return new Promise((r,j)=>{const s=document.createElement('script');s.src=src;s.onload=r;s.onerror=()=>j(new Error('تعذر تحميل مكتبة القراءة. افتحي التطبيق مرة واحدة مع إنترنت ثم أعيدي المحاولة.'));document.head.appendChild(s)})}
+async function ocrImage(file,onp){
+ if(!window.Tesseract)await loadScript('7-tesseract.min.js');
+ const url=URL.createObjectURL(file);
+ const w=await Tesseract.createWorker('9-ara',1,{workerPath:'8-worker.min.js',corePath:'11-tesseract-core-simd-lstm.wasm.js',langPath:'./',gzip:false,logger:m=>{if(m.status&&onp)onp(m.status==='recognizing text'?'جاري القراءة '+Math.round(m.progress*100)+'%':'تجهيز القارئ...')}});
+ const r=await w.recognize(url);await w.terminate();URL.revokeObjectURL(url);return r.data.text}
+function parseDate(t){t=en(t);let m=t.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/);if(m){const d=m[1].padStart(2,'0'),mo=m[2].padStart(2,'0');if(+mo>=1&&+mo<=12&&+d>=1&&+d<=31)return m[3]+'-'+mo+'-'+d}
+ m=t.match(/(\d{4})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');return''}
+function parseChild(txt){const L=en(txt).split('\n').map(x=>x.trim()).filter(Boolean),o={};
+ const after=(re)=>{for(const l of L){const m=l.match(re);if(m)return l.replace(re,'').replace(/^[\s:：\-.]+/,'').trim()}return''};
+ o.name=after(/(اسم الطفل|اسم التلميذ|الاسم)/);
+ o.parent=after(/(ولي الأمر|ولى الامر|ولي الامر|اسم الأب|اسم الاب)/);
+ const ph=en(txt).match(/0?1[0125]\d{8}/);o.phone=ph?('0'+ph[0].replace(/^0/,'')).slice(-11):'';
+ const bl=L.find(l=>/(الميلاد|ميلاد)/.test(l));o.birth=parseDate(bl||txt);
+ const sl=L.find(l=>/(الالتحاق|التحاق|تاريخ البدء)/.test(l));o.start=sl?parseDate(sl):'';
+ const lv=en(txt).match(/KG\s*([12])|kg\s*([12])|Play|play|بلاي|كي جي\s*([12])/);if(lv)o.level=/play|بلاي/i.test(lv[0])?'Play':'KG'+(lv[1]||lv[2]||lv[3]);
+ return o}
+function scanView(){cur=null;header(true);fab(false);
+ document.getElementById('app').innerHTML=`<div class="card"><h3>قراءة من صورة</h3><small style="color:var(--mut)">تتم القراءة على الموبايل نفسه. الصورة لا تُرفع على أي موقع. راجعي النتيجة قبل الحفظ، فالخط اليدوي قد لا يُقرأ بدقة.</small><br><br>
+ <label>نوع الورقة</label><select id="sk"><option value="child">بيانات طفل (ملء نموذج طفل)</option><option value="names">قائمة أسماء أطفال (إضافة عدة أطفال)</option></select>
+ <label>الصورة (كاميرا أو معرض)</label><input id="sf" type="file" accept="image/*"><button class="btn" onclick="runScan()">قراءة الصورة</button><p id="sp" style="color:var(--mut)"></p><div id="sr"></div></div>`}
+async function runScan(){const f=document.getElementById('sf').files[0];const kind=document.getElementById('sk').value,sp=document.getElementById('sp');if(!f){sp.textContent='اختاري صورة أولاً';return}
+ try{const txt=await ocrImage(f,m=>sp.textContent=m);sp.textContent='تمت القراءة. راجعي وعدّلي النص ثم اضغطي متابعة.';
+ document.getElementById('sr').innerHTML=`<label>النص المقروء (يمكن التعديل)</label><textarea id="st" rows="9">${esc(txt)}</textarea><button class="btn" onclick="useScan('${kind}')">متابعة</button>`}
+ catch(e){sp.textContent='خطأ: '+e.message}}
+function useScan(kind){const txt=document.getElementById('st').value;
+ if(kind==='child'){const o=parseChild(txt);addChild(o)}
+ else{const names=[...new Set(txt.split('\n').map(l=>en(l).replace(/[\d|_\-.:؛,،]+/g,' ').replace(/\s+/g,' ').trim()).filter(l=>l.length>=3&&/[\u0600-\u06FF]/.test(l)))];
+  sheet('أسماء مقروءة. أزيلي العلامة عن الخطأ وعدّلي الاسم',`<div>${names.map((n,i)=>`<div class="row"><input type="checkbox" name="c${i}" checked style="width:24px;margin:0 8px"><input name="n${i}" value="${esc(n)}" style="margin:3px 0"></div>`).join('')||'<div class="empty">لم يتم العثور على أسماء</div>'}</div><label>المستوى لكل الأطفال المضافين</label><select name="lv">${LEVELS.map(l=>`<option>${l}</option>`).join('')}</select><label>تاريخ ميلاد افتراضي (يمكن تعديله لكل طفل لاحقاً)</label><input name="bd" type="date" required>`,d=>{names.forEach((_,i)=>{if(d.get('c'+i)&&d.get('n'+i).trim())DB.children.push({id:uid(),name:d.get('n'+i).trim(),birth:d.get('bd'),start:today(),level:d.get('lv'),parent:'',phone:'',fee:DB.fee||'',notes:'',photo:'',acts:[],behs:[],cmps:[],payments:[]})})})}}
+// ---- start
+(async()=>{DB=(await load())||DB;
+ 
+ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('3-sw.js').catch(()=>{});
+ const at=location.hash.includes('att');const m=location.hash.match(/#open=(\d+)(?:,(\w+))?/);if(m&&DB.children[+m[1]])open_(DB.children[+m[1]].id,m[2]);else if(at)attView();else home()})();
+</script></body></html>
